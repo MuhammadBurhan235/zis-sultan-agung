@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Peran panitia disimpan di koleksi roles/{uid} dengan field role: "operator" atau "didik".
+    // Dokumen roles hanya dibuat/diubah lewat Firebase Console (tidak bisa dari website).
+    function roleIs(names) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role in names;
+    }
+    function panitia() { return roleIs(['operator', 'didik']); }
+    function didik()   { return roleIs(['didik']); }
+    function operator(){ return roleIs(['operator']); }
+
+    // Ringkasan untuk publik: siapa saja boleh membaca, hanya panitia yang menulis.
+    match /public/{doc} {
+      allow read: if true;
+      allow write: if panitia();
+    }
+
+    // Setiap akun hanya bisa membaca perannya sendiri.
+    match /roles/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Pengaturan periode (amil, tarif, hari, kunci hari): hanya Pak Didik.
+    match /config/{doc} {
+      allow read: if panitia();
+      allow write: if didik();
+    }
+
+    // Kuitansi biru: hanya Operator yang menulis (pemisahan tugas).
+    match /kuitansi/{doc} {
+      allow read: if panitia();
+      allow write: if operator();
+    }
+
+    // Berita acara & penyelesaian selisih: hanya Pak Didik.
+    match /ba/{doc} {
+      allow read: if panitia();
+      allow write: if didik();
+    }
+    match /rekon/{doc} {
+      allow read: if panitia();
+      allow write: if didik();
+    }
+
+    // Log aktivitas: panitia boleh menambah, tidak boleh mengubah atau menghapus.
+    match /log/{doc} {
+      allow read: if panitia();
+      allow create: if panitia();
+      allow update, delete: if false;
+    }
+  }
+}

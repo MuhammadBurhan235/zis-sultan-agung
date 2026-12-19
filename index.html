@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZIS Masjid Sultan Agung</title>
+<meta name="description" content="Transparansi penerimaan Zakat, Infaq & Shodaqoh Masjid Sultan Agung, RW 05 Kel. Cibodas Baru, Tangerang.">
+<meta name="theme-color" content="#1a2f80">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231a2f80'/%3E%3Cpath d='M14 50V36c0-12 36-12 36 0v14z' fill='%23fff'/%3E%3Ccircle cx='32' cy='16' r='4' fill='%23ffd34d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1424);--ink:light-dark(#16192a,#e8ebf5);--mut:light-dark(#5b6178,#9aa2bd);
+--blue:light-dark(#2440a8,#7d97ff);--blue-d:light-dark(#1a2f80,#24366f);--pale:light-dark(#eef1fb,#18213a);
+--line:light-dark(#d9deee,#2a3452);--ok:light-dark(#137a43,#5fd497);--warn:light-dark(#c2410c,#ff9a6b);
+--wait:light-dark(#8a6a00,#e7c55a);--card:light-dark(#ffffff,#131b30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0;padding-bottom:84px}
+h1,h2,h3{font-family:Bitter,Georgia,serif;line-height:1.1;margin:0}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:14px}h3{font-size:18px;margin-bottom:8px}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--blue-d);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero small{opacity:.85;font-size:14px}
+.hero h1{font-size:clamp(30px,5vw,48px);font-weight:800;margin:6px 0 4px}
+.mosque{position:absolute;right:-20px;bottom:0;width:min(46vw,440px);height:auto;opacity:.9;z-index:0}
+.roles{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.roles button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.roles button[aria-pressed=true]{background:#fff;color:#1a2f80;border-color:#fff}
+.uat{display:inline-block;background:#ffd34d;color:#3b2a00;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:4px;vertical-align:middle}
+button,select,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+:root:not([data-theme=light]) button.pri{color:light-dark(#fff,#0e1424)}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{min-height:44px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px;font-weight:500}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.fig{font-family:Bitter,Georgia,serif;font-weight:800;font-size:clamp(26px,4vw,38px);line-height:1.1}
+.card .fig{font-size:clamp(22px,2.6vw,30px);white-space:nowrap}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.bar{height:10px;background:var(--pale);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.st{font-weight:700;white-space:nowrap}.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.wait{color:var(--wait)}
+.msg{padding:10px 12px;border-radius:8px;margin-top:10px;font-size:15px}
+.msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent)}.msg.warn{background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.calc{background:var(--pale);border-radius:8px;padding:10px 12px;font-size:15px}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.sub button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.days{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:5;padding:8px max(5vw,16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px))}
+.days .in{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:0 auto;align-items:center}
+.days button{flex:none}
+.days button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4ade80;margin-right:6px;vertical-align:middle}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}
+legend{font-weight:600;padding:0 6px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px}.chk input{width:22px;min-height:22px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+@media(prefers-reduced-motion:no-preference){.live{animation:p 2s infinite}@keyframes p{50%{opacity:.35}}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.mosque{opacity:.35}}
+.who{color:#dfe5ff;font-size:14px}
+.login{max-width:420px}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <svg class="mosque" viewBox="0 0 440 260" aria-hidden="true">
+    <defs><linearGradient id="dm" x1="0" x2="1"><stop offset="0" stop-color="#4f6fe0"/><stop offset="1" stop-color="#2b47b8"/></linearGradient></defs>
+    <rect x="40" y="250" width="400" height="10" fill="#122466"/>
+    <rect x="70" y="40" width="22" height="212" fill="#3a59cc"/><rect x="82" y="40" width="10" height="212" fill="#2b47b8"/>
+    <path d="M66 40 L81 6 L96 40Z" fill="#ffd34d"/><rect x="64" y="96" width="34" height="8" fill="#2b47b8"/>
+    <rect x="130" y="150" width="280" height="102" fill="#3a59cc"/><rect x="290" y="150" width="120" height="102" fill="#2b47b8"/>
+    <path d="M160 150 C160 70 380 70 380 150Z" fill="url(#dm)"/><path d="M290 150 C290 95 380 110 380 150Z" fill="#2440a8" opacity=".7"/>
+    <rect x="266" y="62" width="8" height="22" fill="#ffd34d"/><circle cx="270" cy="56" r="7" fill="#ffd34d"/>
+    <path d="M245 252 V206 C245 186 295 186 295 206 V252Z" fill="#122466"/>
+    <path d="M160 252 V214 C160 202 190 202 190 214 V252Z" fill="#1a2f80"/><path d="M350 252 V214 C350 202 380 202 380 214 V252Z" fill="#122466"/>
+  </svg>
+  <div class="wrap">
+    <small>Panitia Penerimaan Zakat, Infaq &amp; Shodaqoh · RW 05 · Kel. Cibodas Baru</small>
+    <h1>Masjid Sultan Agung</h1>
+    <div><span id="who" class="who"></span> <span id="hstat" class="mut" style="color:#dfe5ff"></span></div>
+    <div class="roles" role="group" aria-label="Pilih tampilan">
+      <button id="r-publik" data-role="publik">Publik</button>
+      <button id="r-operator" data-role="operator" hidden>Operator</button>
+      <button id="r-didik" data-role="didik" hidden>Pak Didik</button>
+      <button id="r-login" data-role="login">Masuk panitia</button>
+      <button id="r-logout" hidden>Keluar</button>
+    </div>
+  </div>
+</header>
+<main id="app" class="band"><div class="wrap"><p class="mut">Memuat data…</p></div></main>
+<nav class="days" id="days" hidden><div class="in" id="daysIn"></div></nav>
+<script type="module" src="app.js"></script>
+</body>
+</html>
