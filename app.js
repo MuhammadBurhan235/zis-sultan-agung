@@ -2,7 +2,7 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rp=n=>(n<0?'−':'')+'Rp '+Math.abs(Math.round(n||0)).toLocaleString('id-ID');
+const rp=n=>(n<0?'−':'')+'Rp\u00a0'+Math.abs(Math.round(n||0)).toLocaleString('id-ID');
 const num=v=>{const d=String(v??'').replace(/[^\d]/g,'');return d?parseInt(d,10):0};
 const fmtL=n=>(Math.round((n||0)*10)/10).toLocaleString('id-ID')+' liter';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -31,13 +31,13 @@ function rekon(h,a){
   const kt=ks.reduce((s,k)=>s+kv(k).tot,0),lt=ks.filter(k=>!k.batal).reduce((s,k)=>s+kv(k).lt,0);
   const maxNo=ks.length?Math.max(...ks.map(k=>k.no)):null,minNo=ks.length?Math.min(...ks.map(k=>k.no)):null;
   let st='none',lab='–';
-  if(ks.length&&!b){st='wait';lab='⏳ Menunggu berita acara'}
-  else if(!ks.length&&b){st='wait';lab='⏳ Menunggu kuitansi'}
-  else if(b){const d=kt-b.jumlah;if(d===0){st='ok';lab='✅ Cocok'}else if(r?.selesai){st='ok';lab='✅ Selisih selesai'}else{st='warn';lab='⚠️ Selisih'}}
+  if(ks.length&&!b){st='wait';lab='Menunggu berita acara'}
+  else if(!ks.length&&b){st='wait';lab='Menunggu kuitansi'}
+  else if(b){const d=kt-b.jumlah;if(d===0){st='ok';lab='Cocok'}else if(r?.selesai){st='ok';lab='Selisih selesai'}else{st='warn';lab='Selisih'}}
   const noWarn=b?.noTerakhir&&maxNo!==null&&b.noTerakhir!==maxNo;
   return{ks,b,r,kt,lt,st,lab,sel:b?kt-b.jumlah:null,maxNo,minNo,noWarn};
 }
-function hariStatus(h){const rs=amilList().map(a=>rekon(h,a.id));if(hariOf(h)?.kunci)return'🔒';if(rs.some(r=>r.st==='warn'))return'⚠️';if(rs.some(r=>r.st==='wait'))return'⏳';if(rs.some(r=>r.st==='ok'))return'✅';return''}
+function hariStatus(h){const rs=amilList().map(a=>rekon(h,a.id));if(hariOf(h)?.kunci)return'kunci';if(rs.some(r=>r.st==='warn'))return'warn';if(rs.some(r=>r.st==='wait'))return'wait';if(rs.some(r=>r.st==='ok'))return'ok';return''}
 function calc(){
   const ks=kList().filter(k=>!k.batal);const o={total:0,fu:0,ju:0,lt:0,jb:0,maal:0,infaq:0,n:ks.length,ver:0,wait:0,hari:[],rt:{}};
   for(const k of ks){const v=kv(k);o.total+=v.tot;o.fu+=v.fu;o.ju+=k.uj||0;o.lt+=v.lt;o.jb+=k.bj||0;o.maal+=k.maal||0;o.infaq+=k.infaq||0;
@@ -63,7 +63,7 @@ function note(box,t,c){const el=typeof box==='string'?$(box):box;if(el){el.class
 
 /* ---------- tampilan umum ---------- */
 const liter=()=>String(S.cfg?.liter||3.5).replace('.',',');
-const DAY_TXT={'🔒':'🔒 Dikunci','⚠️':'⚠️ Ada selisih','⏳':'⏳ Belum lengkap','✅':'✅ Cocok','':'Belum ada isi'};
+const DAY_TXT={kunci:'Dikunci',warn:'Ada selisih',wait:'Belum lengkap',ok:'Cocok','':'Belum ada isi'};
 const pill=(c,t)=>`<span class="pill ${c}">${t}</span>`;
 function setFs(n){document.documentElement.dataset.fs=n;ls.set('zis-fs',n);document.querySelectorAll('.fs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fs===String(n)))}
 document.querySelectorAll('.fs button').forEach(b=>b.onclick=()=>setFs(b.dataset.fs));setFs(ls.get('zis-fs','1'));
@@ -89,7 +89,7 @@ function build(){
     b.hidden=r==='login'?!!S.email||S.role==='login':r==='publik'?!S.myRole&&S.role!=='login':S.myRole!==r});
   $('#r-publik').textContent=S.role==='login'?'Kembali':'Jamaah';$('#r-logout').hidden=!S.email;$('#who').textContent=S.email?'Masuk sebagai '+(S.myRole?ROLE_NAME[S.myRole]:'akun tanpa tugas')+' ('+S.email+')':'';
   document.body.classList.toggle('kerja',S.role!=='publik');
-  const app=$('#app'),days=v=>{$('#days').hidden=!v;document.body.classList.toggle('has-days',v)};days(false);
+  const app=$('#app');app.className='band';const days=v=>{$('#days').hidden=!v;document.body.classList.toggle('has-days',v)};days(false);
   if(S.role==='login'){buildLogin();return}
   if(S.role!=='publik'&&S.cfg===null){
     app.innerHTML=S.myRole==='didik'?`<div class="wrap"><section class="card"><h2>Mulai periode zakat</h2><p>Tekan tombol di bawah untuk menyiapkan:</p><ul><li>10 amil</li><li>Tarif Rp 47.000 per jiwa</li><li>Beras 3,5 liter per jiwa</li><li>Hari 1 sampai 5, mulai hari ini</li></ul><p>Semuanya bisa diubah nanti di Pengaturan.</p><button class="pri big" id="setup">Siapkan sekarang</button><div id="setupMsg" hidden></div></section></div>`
@@ -116,31 +116,26 @@ const bantu=x=>`<details class="bantu"><summary>Petunjuk singkat</summary><ul>${
 const stepper=(id,l,s,v='')=>`<div><label for="${id}">${l}<small>${s}</small></label><div class="step"><button type="button" data-st="-1" data-for="${id}" aria-label="Kurangi ${l}">−</button><input id="${id}" inputmode="numeric" placeholder="0" value="${v}"><button type="button" data-st="1" data-for="${id}" aria-label="Tambah ${l}">+</button></div></div>`;
 const pasangStep=(el,fn)=>el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.for),v=Math.max(0,num(i.value)+ +b.dataset.st);i.value=v||'';fn()});
 function renderDays(){if(S.role==='publik')return;const x=$('#daysIn').scrollLeft;
-  $('#daysIn').innerHTML=hariList().map(h=>`<button data-h="${h.n}" aria-pressed="${h.n===S.hari}"><span>Hari ${h.n} · ${tglS(h.tanggal)}</span><small>${DAY_TXT[hariStatus(h.n)]}</small></button>`).join('');$('#daysIn').scrollLeft=x;
+  $('#daysIn').innerHTML=hariList().map(h=>`<button data-h="${h.n}" aria-pressed="${h.n===S.hari}"><span>Hari ${h.n}, ${tglS(h.tanggal)}</span>${(st=>`<small class="${st&&'tanda '+st}">${DAY_TXT[st]}</small>`)(hariStatus(h.n))}</button>`).join('');$('#daysIn').scrollLeft=x;
   $('#daysIn').querySelectorAll('button').forEach(b=>b.onclick=()=>setHari(+b.dataset.h))}
 
 /* ---------- halaman jamaah ---------- */
-function buildPublik(){$('#app').innerHTML=`<div class="wrap"><div class="stackv">
-  <section id="pubTop" aria-live="polite"></section>
-  <section class="card" id="cekBox" hidden><h2>Cek kuitansi Anda</h2><p>Lihat nomor dan RT pada kuitansi biru, lalu isi di sini.</p>
-    <form id="cekF" autocomplete="off"><div class="flds"><div><label for="cNo">Nomor kuitansi <small>Contoh: 012</small></label><input id="cNo" inputmode="numeric" required></div><div><label for="cRt">RT <small>Contoh: 03</small></label><input id="cRt" inputmode="numeric" required></div><div><label for="cTgl">Tanggal <small>Boleh dikosongkan</small></label><input id="cTgl" type="date"></div><button class="pri big">Cek kuitansi</button></div></form><div id="cekOut" role="status"></div></section>
-  <div class="cols" id="pubRinci" hidden><section class="card"><h2>Penerimaan per hari</h2><div id="pubHari" class="bars"></div></section>
-  <section class="card"><h2>Jumlah jiwa per RT</h2><div id="pubRT" class="bars"></div></section></div>
-  <section class="card"><h2>Cara menunaikan zakat di masjid</h2><ol class="cara">
-    <li><div><b>Datang ke loket amil</b><br>Loket biasanya buka setelah shalat Zuhur, Ashar, dan Tarawih.</div></li>
-    <li><div><b>Serahkan zakat</b><br>Zakat fitrah boleh berupa uang atau beras. Zakat maal dan infaq juga diterima.</div></li>
-    <li><div><b>Simpan kuitansi biru</b><br>Pastikan nama, RT, jumlah jiwa, dan jumlah uangnya benar.</div></li>
-    <li><div><b>Cek di halaman ini</b><br>Kuitansi dicatat malam harinya, setelah amil setor sekitar pukul 21.00–22.00.</div></li></ol></section>
-  <section class="card"><h2>Hitung zakat fitrah keluarga</h2><div class="cols">${stepper('hJ','Jumlah jiwa','Hitung semua anggota keluarga','1')}<div class="calc" id="hOut" aria-live="polite"></div></div></section>
-  <section class="card" id="edu"></section>
-  <section class="card"><h2>Siapa yang berhak menerima zakat?</h2><p>Ada delapan golongan, menurut Al-Qur’an surat At-Taubah ayat 60.</p><ol class="gol"><li><b>Fakir</b>, hampir tidak punya apa-apa</li><li><b>Miskin</b>, penghasilannya tidak cukup</li><li><b>Amil</b>, petugas pengurus zakat</li><li><b>Mualaf</b>, orang yang dikuatkan hatinya dalam Islam</li><li><b>Riqab</b>, hamba sahaya yang ingin merdeka</li><li><b>Gharim</b>, orang yang terlilit utang</li><li><b>Fisabilillah</b>, orang yang berjuang di jalan Allah</li><li><b>Ibnu sabil</b>, musafir yang kehabisan bekal</li></ol></section>
-  <section class="card faq"><h2>Pertanyaan yang sering muncul</h2>
-    <details><summary>Dari mana angka di halaman ini?</summary><p>Dari kuitansi biru yang ditulis amil. Setiap kuitansi dicatat satu per satu oleh Operator, lalu jumlahnya dicocokkan dengan uang yang disetor amil.</p></details>
-    <details><summary>Apa bedanya “Sudah diperiksa” dan “Sedang diperiksa”?</summary><p>“Sudah diperiksa” berarti catatan hari itu sudah dicocokkan dan dikunci panitia. “Sedang diperiksa” berarti kuitansinya sudah dicatat, tetapi pemeriksaannya belum selesai, jadi angkanya masih bisa berubah.</p></details>
-    <details><summary>Kuitansi saya belum ditemukan. Kenapa?</summary><p>Mungkin belum dicatat, atau nomor dan RT-nya berbeda dengan yang tertulis di kuitansi. Coba lagi besok. Kalau tetap tidak ada, bawa kuitansi birunya ke panitia.</p></details>
+const sec=(judul,isi,x='')=>`<section class="sec band" ${x}><div class="wrap"><div class="dua"><h2>${judul}</h2><div>${isi}</div></div></div></section>`;
+function buildPublik(){$('#app').className='luas';$('#app').innerHTML=`<section class="sec band"><div class="wrap" id="pubTop" aria-live="polite"></div></section>
+  <section class="sec band biru" id="cekBox" hidden><div class="wrap"><div class="dua"><div><h2>Cek kuitansi biru Anda</h2><p>Nomor dan RT ada di kuitansi yang diberikan amil.</p></div>
+    <div><form id="cekF" autocomplete="off"><div class="flds"><div><label for="cNo">Nomor kuitansi</label><input id="cNo" inputmode="numeric" placeholder="012" required></div><div><label for="cRt">RT</label><input id="cRt" inputmode="numeric" placeholder="03" required></div><div><label for="cTgl">Tanggal <small>Boleh dikosongkan</small></label><input id="cTgl" type="date"></div><button class="pri big">Cek kuitansi</button></div></form><div id="cekOut" role="status"></div></div></div></div></section>
+  <section class="sec band" id="pubRinci" hidden><div class="wrap"><div class="cols"><div><h2>Penerimaan per hari</h2><div id="pubHari" class="bars"></div></div><div><h2>Jumlah jiwa per RT</h2><div id="pubRT" class="bars"></div></div></div></div></section>
+  ${sec('Cara menunaikan zakat',`<ol class="cara"><li>Datang ke loket amil di masjid. Loket biasanya buka setelah shalat <b>Zuhur, Ashar, dan Tarawih</b>.</li><li>Serahkan zakat. Zakat fitrah boleh berupa uang atau beras; zakat maal dan infaq juga diterima.</li><li>Terima kuitansi biru. Pastikan nama, RT, jumlah jiwa, dan jumlah uangnya benar, lalu simpan.</li><li>Cek kuitansi di halaman ini. Pencatatan dilakukan malam hari, setelah amil setor sekitar pukul 21.00–22.00.</li></ol>`)}
+  ${sec('Hitung zakat fitrah',`<div class="hit">${stepper('hJ','Jumlah jiwa','Hitung semua anggota keluarga','1')}<div id="hOut" aria-live="polite"></div></div>`)}
+  ${sec('Tentang zakat',`<dl class="arti" id="edu"></dl>`)}
+  ${sec('Tanya jawab',`<div class="faq">
+    <details><summary>Dari mana angka di halaman ini?</summary><p>Dari kuitansi biru yang ditulis amil. Operator mencatatnya satu per satu, lalu jumlahnya dicocokkan dengan uang yang disetor amil.</p></details>
+    <details><summary>Apa arti “sudah diperiksa”?</summary><p>Catatan hari itu sudah dicocokkan dengan uang setoran dan dikunci panitia. Kalau masih “sedang diperiksa”, angkanya bisa berubah.</p></details>
+    <details><summary>Kenapa kuitansi saya belum ditemukan?</summary><p>Mungkin belum dicatat, atau nomor dan RT-nya berbeda dengan yang tertulis di kuitansi. Coba lagi besok. Kalau tetap tidak ada, bawa kuitansinya ke panitia.</p></details>
     <details><summary>Bagaimana dengan zakat beras?</summary><p>Beras dihitung dalam liter menurut kuitansi, dan tidak dijumlahkan ke dalam Rupiah.</p></details>
-    <details><summary>Apakah data saya terlihat orang lain?</summary><p>Nama lengkap dan alamat tidak ditampilkan. Di “Cek kuitansi”, nama disamarkan, tetapi jumlah jiwa dan jumlah uangnya bisa dilihat orang lain.</p></details></section>
-  <section class="card" id="pasang" hidden></section></div></div>`;
+    <details><summary>Siapa yang berhak menerima zakat?</summary><div><p>Delapan golongan, menurut Al-Qur’an surat At-Taubah ayat 60:</p><ol><li>Fakir, hampir tidak punya apa-apa</li><li>Miskin, penghasilannya tidak cukup</li><li>Amil, petugas pengurus zakat</li><li>Mualaf, orang yang dikuatkan hatinya dalam Islam</li><li>Riqab, hamba sahaya yang ingin merdeka</li><li>Gharim, orang yang terlilit utang</li><li>Fisabilillah, orang yang berjuang di jalan Allah</li><li>Ibnu sabil, musafir yang kehabisan bekal</li></ol></div></details>
+    <details><summary>Apakah data saya terlihat orang lain?</summary><p>Nama lengkap dan alamat tidak ditampilkan. Di “Cek kuitansi”, nama disamarkan, tetapi jumlah jiwa dan jumlah uangnya bisa dilihat orang lain.</p></details></div>`)}
+  <footer class="kaki band"><div class="wrap"><div class="cols"><div><p>“Semoga Allah memberikan pahala kepada engkau, pada barang yang telah engkau berikan…”</p><p>Panitia ZIS Masjid Sultan Agung<br>RW 05 Cibodas Baru, Tangerang</p></div><div id="pasang" hidden></div></div></div></footer>`;
   $('#hJ').oninput=hitungF;pasangStep($('#app'),hitungF);pasangInfo();
   $('#cekF').onsubmit=e=>{e.preventDefault();cekRun()}}
 function pubData(){return S.myRole&&S.cfg?calc():S.pub}
@@ -149,37 +144,35 @@ function refreshPublik(){
   hitungF();
   const o=pubData(),ada=!!o&&(o.n>0||o.total>0);
   $('#cekBox').hidden=$('#pubRinci').hidden=!ada;
-  $('#edu').innerHTML=`<h2>Mengenal zakat</h2><div class="edu"><div><h3>Zakat fitrah</h3><p>Wajib untuk setiap jiwa muslim, dibayar sebelum shalat Idul Fitri. ${o?`Besarnya <b>${String(o.liter||3.5).replace('.',',')} liter beras</b> atau <b>${rp(o.tarif)}</b> per jiwa.`:'Besarnya 3,5 liter beras per jiwa, atau uang sesuai tarif dari panitia.'}</p></div>
-    <div><h3>Zakat maal</h3><p>Zakat harta sebesar <b>2,5%</b>, untuk harta yang sudah mencapai batas (nisab) dan dimiliki selama satu tahun (haul).</p></div><div><h3>Infaq dan shodaqoh</h3><p>Pemberian sukarela. Jumlahnya bebas, untuk kemaslahatan jamaah.</p></div></div>
-    <p class="doa">“Semoga Allah memberikan pahala kepada engkau, pada barang yang telah engkau berikan…”</p>`;
+  $('#edu').innerHTML=`<div><dt>Zakat fitrah</dt><dd>Wajib untuk setiap jiwa muslim, dibayar sebelum shalat Idul Fitri. ${o?`Besarnya ${String(o.liter||3.5).replace('.',',')} liter beras atau ${rp(o.tarif)} per jiwa.`:'Besarnya 3,5 liter beras per jiwa, atau uang sesuai tarif dari panitia.'}</dd></div>
+    <div><dt>Zakat maal</dt><dd>Zakat harta sebesar 2,5%, untuk harta yang sudah mencapai batasnya (nisab) dan dimiliki selama satu tahun (haul).</dd></div><div><dt>Infaq dan shodaqoh</dt><dd>Pemberian sukarela dengan jumlah bebas, untuk kemaslahatan jamaah.</dd></div>`;
   if(!ada){
-    const [t,d]=o||S.pubSt==='none'?['Pencatatan belum dimulai','Jumlah zakat yang terkumpul akan tampil di sini setelah panitia mulai mencatat. Silakan buka lagi nanti.']
-      :S.pubSt==='err'?['Data belum bisa ditampilkan','Periksa sambungan internet Anda, lalu tekan tombol di bawah. Kalau tetap begini, beri tahu panitia.']:['Memuat data…','Mohon tunggu sebentar.'];
-    $('#pubTop').innerHTML=`<div class="card"><h2>${t}</h2><p class="lead">${d}</p>${S.pubSt==='err'&&!o?'<button class="pri" id="lagi">Coba lagi</button>':''}</div>`;
+    const [t,d]=o||S.pubSt==='none'?['Pencatatan belum dimulai','Jumlah zakat yang terkumpul akan tampil di sini begitu panitia mulai mencatat.']
+      :S.pubSt==='err'?['Data belum bisa ditampilkan','Periksa sambungan internet Anda, lalu coba lagi. Kalau tetap begini, beri tahu panitia.']:['Memuat data…','Mohon tunggu sebentar.'];
+    $('#pubTop').innerHTML=`<div class="dua"><h2>${t}</h2><div><p class="lead">${d}</p>${S.pubSt==='err'&&!o?'<button class="pri" id="lagi">Coba lagi</button>':''}</div></div>`;
     if($('#lagi'))$('#lagi').onclick=()=>location.reload();return}
-  const jw=o.ju+o.jb;
-  $('#pubTop').innerHTML=`<div class="cols top2"><div><h2>Zakat dan infaq terkumpul</h2><div class="fig total">${rp(o.total)}</div>
-    <p class="lead">Alhamdulillah, <b>${jw.toLocaleString('id-ID')} jiwa</b> sudah menunaikan zakat fitrah melalui Masjid Sultan Agung${o.lt?`, termasuk <b>${fmtL(o.lt)}</b> beras`:''}.</p>
-    <div class="chkrow">${pill('ok','✅ Sudah diperiksa')}<b>${rp(o.ver)}</b></div>
-    <div class="chkrow">${pill('wait','⏳ Sedang diperiksa')}<b>${rp(o.wait)}</b></div>
-    <p class="small mut" style="margin-top:.5rem">“Sudah diperiksa” artinya catatan kuitansi telah dicocokkan dengan uang yang disetor amil.${o.updated?'<br>Diperbarui '+new Date(o.updated).toLocaleString('id-ID',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.':''}</p></div>
-    <div class="slip"><h3>Rincian</h3><dl>
-      <div><dt>a. Zakat fitrah, uang<small>${o.ju.toLocaleString('id-ID')} jiwa</small></dt><dd>${rp(o.fu)}</dd></div>
+  const jw=o.ju+o.jb,ps=o.total?o.ver/o.total*100:0;
+  $('#pubTop').innerHTML=`<div class="cols"><div><h2>Zakat dan infaq terkumpul</h2><div class="total">${rp(o.total)}</div>
+    <p class="lead">Alhamdulillah, ${jw.toLocaleString('id-ID')} jiwa sudah menunaikan zakat fitrah melalui Masjid Sultan Agung${o.lt?`, termasuk ${fmtL(o.lt)} beras`:''}.</p>
+    <div class="prop" aria-hidden="true"><i style="width:${ps}%"></i><i style="width:${o.total?100-ps:0}%"></i></div>
+    <div class="ket"><div>Sudah diperiksa <b>${rp(o.ver)}</b></div><div>Sedang diperiksa <b>${rp(o.wait)}</b></div></div>
+    ${o.updated?`<p class="small mut">Diperbarui ${new Date(o.updated).toLocaleString('id-ID',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.</p>`:''}</div>
+    <dl class="rinci"><div><dt>a. Zakat fitrah, uang<small>${o.ju.toLocaleString('id-ID')} jiwa</small></dt><dd>${rp(o.fu)}</dd></div>
       <div><dt>b. Zakat maal</dt><dd>${rp(o.maal)}</dd></div><div><dt>c. Infaq dan shodaqoh</dt><dd>${rp(o.infaq)}</dd></div>
       <div class="sum"><dt>Jumlah uang</dt><dd>${rp(o.total)}</dd></div>
-      <div style="border-top:2px solid var(--blue-d);border-bottom:0;margin-top:.7rem"><dt>Zakat fitrah, beras<small>${o.jb.toLocaleString('id-ID')} jiwa, menurut kuitansi</small></dt><dd>${fmtL(o.lt)}</dd></div></dl></div></div>`;
+      <div><dt>Zakat fitrah, beras<small>${o.jb.toLocaleString('id-ID')} jiwa, menurut kuitansi</small></dt><dd>${fmtL(o.lt)}</dd></div></dl></div>`;
   const hs=o.hari.filter(h=>h.n2>0||h.total>0),hm=Math.max(1,...hs.map(h=>h.total));
-  $('#pubHari').innerHTML=hs.map(h=>`<div><span>Hari ${h.n}, ${tglS(h.tgl)}<br><span class="small mut">${h.kunci?'✅ Sudah diperiksa':'⏳ Sedang diperiksa'}</span></span><b>${rp(h.total)}</b><span class="bar"><i style="width:${h.total/hm*100}%"></i></span></div>`).join('');
+  $('#pubHari').innerHTML=hs.map(h=>`<div><span>Hari ${h.n}, ${tglS(h.tgl)}<br><span class="small mut">${h.kunci?'Sudah diperiksa':'Sedang diperiksa'}</span></span><b>${rp(h.total)}</b><span class="bar1"><i style="width:${h.total/hm*100}%${h.kunci?'':';background:var(--gold)'}"></i></span></div>`).join('');
   const rm=Math.max(1,...o.rt.map(r=>r.jiwa));
-  $('#pubRT').innerHTML=o.rt.slice(0,12).map(r=>`<div><span>${esc(r.rt)}</span><b>${r.jiwa.toLocaleString('id-ID')} jiwa</b><span class="bar"><i style="width:${r.jiwa/rm*100}%"></i></span></div>`).join('')}
+  $('#pubRT').innerHTML=o.rt.slice(0,12).map(r=>`<div><span>${esc(r.rt)}</span><b>${r.jiwa.toLocaleString('id-ID')} jiwa</b><span class="bar1"><i style="width:${r.jiwa/rm*100}%"></i></span></div>`).join('')}
 function hitungF(){const o=pubData(),j=num($('#hJ').value),l=o?.liter||3.5;
-  const h=j?`<div>${j} jiwa</div>${o?.tarif?`<div class="fig">${rp(j*o.tarif)}</div><div>atau <b>${fmtL(j*l)}</b> beras</div>`:`<div class="fig">${fmtL(j*l)} beras</div><div>Tarif uang akan tampil setelah ditetapkan panitia.</div>`}`:'Isi jumlah jiwa dulu.';
+  const h=j?(o?.tarif?`<div class="fig">${rp(j*o.tarif)}</div>atau ${fmtL(j*l)} beras`:`<div class="fig">${fmtL(j*l)} beras</div>Tarif uang tampil setelah ditetapkan panitia.`):'Isi jumlah jiwa dulu.';
   if($('#hOut').innerHTML!==h)$('#hOut').innerHTML=h}
 function cekRun(){const no=num($('#cNo').value),rt=num($('#cRt').value),tgl=$('#cTgl').value,out=$('#cekOut');
   const rows=(S.myRole&&S.cfg?cekRows():S.cek?.rows)||[];
   const hit=rows.filter(r=>r[0]===no&&num(r[1])===rt&&(!tgl||r[2]===tgl));
   if(hit.length>1&&!tgl){out.innerHTML=`<div class="msg info"><b>Ada ${hit.length} kuitansi bernomor sama di RT ini.</b><br>Isi juga tanggal pada kuitansi, lalu tekan “Cek kuitansi” lagi.</div>`;$('#cTgl').focus();return}
-  out.innerHTML=hit.length?hit.map(r=>`<div class="msg ok"><b>✅ Kuitansi sudah tercatat</b><dl><dt>Atas nama</dt><dd>${esc(r[6])}</dd><dt>Tanggal</dt><dd>${tglID(r[2])}</dd>${r[3]?`<dt>Jiwa</dt><dd>${r[3]}</dd>`:''}${r[4]?`<dt>Jumlah</dt><dd>${rp(r[4])}</dd>`:''}<dt>Status</dt><dd>${r[5]?'Sudah diperiksa':'Sedang diperiksa'}</dd></dl></div>`).join('')
+  out.innerHTML=hit.length?hit.map(r=>`<div class="msg ok"><b>Kuitansi sudah tercatat</b><dl><dt>Atas nama</dt><dd>${esc(r[6])}</dd><dt>Tanggal</dt><dd>${tglID(r[2])}</dd>${r[3]?`<dt>Jiwa</dt><dd>${r[3]}</dd>`:''}${r[4]?`<dt>Jumlah</dt><dd>${rp(r[4])}</dd>`:''}<dt>Status</dt><dd>${r[5]?'Sudah diperiksa':'Sedang diperiksa'}</dd></dl></div>`).join('')
     :'<div class="msg warn"><b>Kuitansi belum ditemukan.</b><br>Periksa lagi nomor dan RT. Kuitansi baru biasanya dicatat malam hari, setelah pukul 21.00–22.00. Coba lagi besok, atau tanya panitia.</div>'}
 
 /* ---------- pasang sebagai aplikasi (PWA) ---------- */
@@ -188,7 +181,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ajak=e;pasangInfo(
 addEventListener('appinstalled',()=>{ajak=null;const p=$('#pasang');if(p)p.innerHTML='<h2>Sudah terpasang</h2><p>Buka lewat ikon “ZIS Masjid” di layar perangkat Anda.</p>'});
 function pasangInfo(){const p=$('#pasang');if(!p)return;p.hidden=terpasang();if(p.hidden)return;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  p.innerHTML=`<h2>Pasang di layar HP</h2><p>Supaya mudah dibuka lagi, halaman ini bisa dipasang seperti aplikasi. Gratis dan tidak lewat toko aplikasi.</p>`+(ajak?'<button class="pri big" id="pasangBtn">Pasang sekarang</button>'
+  p.innerHTML=`<h2>Pasang di layar HP</h2><p>Halaman ini bisa dipasang seperti aplikasi supaya mudah dibuka lagi.</p>`+(ajak?'<button id="pasangBtn">Pasang sekarang</button>'
     :ios?'<ol><li>Buka halaman ini di Safari.</li><li>Tekan tombol Bagikan (kotak dengan panah ke atas).</li><li>Pilih “Tambah ke Layar Utama”, lalu tekan “Tambah”.</li></ol>'
     :'<ol><li>Buka halaman ini di Chrome.</li><li>Tekan tombol titik tiga di pojok kanan atas.</li><li>Pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.</li></ol>');
   if(ajak)$('#pasangBtn').onclick=async()=>{const a=ajak;ajak=null;a.prompt();await a.userChoice;pasangInfo()}}
@@ -199,25 +192,25 @@ function buildOperator(){
   if(!S.amil||!amilList().some(a=>a.id===S.amil))S.amil=amilList()[0]?.id||'';
   const hd=hariOf(S.hari);
   $('#app').innerHTML=`<div class="wrap"><h2>Catat kuitansi Hari ${S.hari}</h2><p class="mut">${tglL(hd?.tanggal)}${S.cfg?.operator?'. Operator: '+esc(S.cfg.operator):''}</p>
-  ${hd?.kunci?'<div class="msg warn" style="margin-bottom:1.2rem">🔒 Hari ini sudah dikunci Pak Didik. Kuitansi hanya bisa dilihat.</div>':''}
+  ${hd?.kunci?'<div class="msg warn" style="margin-bottom:1.2rem">Hari ini sudah dikunci Pak Didik. Kuitansi hanya bisa dilihat.</div>':''}
   ${bantu(['Ambil satu tumpukan kuitansi dari satu amil, lalu pilih nama amilnya.','Salin isi kuitansi dari atas ke bawah. Nomor berikutnya terisi sendiri.','Isi juga jumlah yang tertulis. Kalau berbeda dengan hitungan, akan muncul peringatan.','Kuitansi beras bisa dicatat dari foto di grup WA. Pilih “Foto di grup WA” di bagian “Ubah tanggal, tarif, atau sumber”.','Kalau tulisannya tidak jelas, centang “Perlu ditanyakan ke amil”.'])}
   <div class="cols form">
   <form id="kF" class="card anchor" autocomplete="off" novalidate>
     <div id="fOk" role="status" hidden style="margin:0 0 1.2rem"></div>
-    <div class="lk"><h3><span>1</span>Buku amil</h3>
+    <div class="lk"><h3>1. Buku amil</h3>
       <div class="flds"><div><label for="fA">Nama amil</label><select id="fA">${amilList().map(a=>`<option value="${esc(a.id)}"${a.id===S.amil?' selected':''}>${esc(a.nama)}</option>`).join('')}</select></div>
       <div><label for="fNo">Nomor kuitansi</label><input id="fNo" inputmode="numeric"></div></div>
       <div id="stack"></div>
       <details id="fMore"><summary>Ubah tanggal, tarif, atau sumber</summary><div class="flds"><div><label for="fTgl">Tanggal kuitansi</label><input id="fTgl" type="date" value="${esc(hd?.tanggal||today())}"></div><div><label for="fTarif">Tarif per jiwa</label>${money('fTarif')}</div>
       <div><label for="fSrc">Dibaca dari</label><select id="fSrc"><option value="kertas">Kertas kuitansi</option><option value="foto">Foto di grup WA</option></select></div></div></details></div>
-    <div class="lk"><h3><span>2</span>Pembayar</h3>
+    <div class="lk"><h3>2. Pembayar</h3>
       <div><label for="fNama">Sudah terima dari</label><input id="fNama"></div><div><label for="fAl">Alamat</label><input id="fAl"></div>
       <div class="flds" style="grid-template-columns:1fr 1fr"><div><label for="fRt">RT</label><input id="fRt" inputmode="numeric"></div><div><label for="fRw">RW</label><input id="fRw" inputmode="numeric" value="05"></div></div></div>
-    <div class="lk"><h3><span>3</span>Isi kuitansi</h3>
+    <div class="lk"><h3>3. Isi kuitansi</h3>
       <div class="jw">${stepper('fUj','a. Fitrah uang','Berapa jiwa?')}${stepper('fBj','a. Fitrah beras','Berapa jiwa?')}</div>
       <div><label for="fMuz">Nama muzakki <small>Satu nama satu baris. Boleh dikosongkan.</small></label><textarea id="fMuz"></textarea></div>
       <div class="flds"><div><label for="fMaal">b. Zakat maal</label>${money('fMaal')}</div><div><label for="fInf">c. Infaq dan shodaqoh</label>${money('fInf')}</div></div></div>
-    <div class="lk" style="padding-bottom:0"><h3><span>4</span>Cocokkan dan simpan</h3>
+    <div class="lk" style="padding-bottom:0"><h3>4. Cocokkan dan simpan</h3>
       <div class="calc" id="calc" aria-live="polite"></div>
       <div><label for="fTulis">Jumlah yang tertulis di kuitansi</label>${money('fTulis')}</div>
       <div id="fWarn" aria-live="polite"></div>
@@ -253,14 +246,14 @@ function warnK(k){const w=[],v=kv(k),id=k.a+'-'+pad(k.no),ex=S.k[id];
   return w}
 function upCalc(){const k=formK(),v=kv(k),w=warnK(k);
   $('#calc').innerHTML=`Jumlah menurut hitungan<div class="fig">${rp(v.tot)}</div>${k.uj?`<div>Fitrah uang: ${k.uj} jiwa × ${rp(k.tarif)} = ${rp(v.fu)}</div>`:''}${k.bj?`<div>Fitrah beras: ${k.bj} jiwa × ${liter()} liter = ${fmtL(v.lt)}</div>`:''}`;
-  $('#fWarn').innerHTML=(k.tulis!==null&&k.tulis===v.tot?'<div class="msg ok" style="margin-top:0">✅ Sama dengan yang tertulis di kuitansi.</div>':'')+w.map(x=>`<div class="msg warn">⚠️ ${x}</div>`).join('')}
+  $('#fWarn').innerHTML=(k.tulis!==null&&k.tulis===v.tot?'<div class="msg ok" style="margin-top:0">Sama dengan yang tertulis di kuitansi.</div>':'')+w.map(x=>`<div class="msg warn">${x}</div>`).join('')}
 async function saveK(){const k=formK(),id=k.a+'-'+pad(k.no),btn=$('#fSave');$('#fMsg').hidden=true;
   if(!k.no||!k.nama){note('#fMsg',!k.no?'Nomor kuitansi belum diisi.':'Nama pembayar belum diisi (langkah 2).','warn');$(!k.no?'#fNo':'#fNama').focus();return}
   if(S.k[id]&&S.edit!==id){note('#fMsg',`Nomor ${pad(k.no)} di buku ${amilName(k.a)} sudah ada. Untuk memperbaikinya, tekan “Ubah” di daftar kuitansi.`,'warn');return}
   if(hariOf(k.h)?.kunci){note('#fMsg','Hari ini sudah dikunci.','warn');return}
   if(!kv(k).tot&&!k.bj&&!await ask('Kuitansi masih kosong','Belum ada jumlah jiwa, zakat maal, atau infaq. Tetap disimpan?','Ya, simpan'))return;
   btn.disabled=true;const old=S.edit;if(old&&S.k[old])k.batal=!!S.k[old].batal;
-  const ok=await write(async()=>{await S.db.doc('kuitansi/'+id).set({...k,by:S.email,at:Date.now()});if(old&&old!==id)await S.db.doc('kuitansi/'+old).delete()},`✅ Tersimpan: ${amilName(k.a)} nomor ${pad(k.no)}, ${rp(kv(k).tot)}${k.bj?' + '+fmtL(kv(k).lt)+' beras':''}`,'#fMsg');
+  const ok=await write(async()=>{await S.db.doc('kuitansi/'+id).set({...k,by:S.email,at:Date.now()});if(old&&old!==id)await S.db.doc('kuitansi/'+old).delete()},`Tersimpan: ${amilName(k.a)} nomor ${pad(k.no)}, ${rp(kv(k).tot)}${k.bj?' + '+fmtL(kv(k).lt)+' beras':''}`,'#fMsg');
   btn.disabled=false;if(ok){log(`${old?'Ubah':'Catat'} kuitansi ${amilName(k.a)} No. ${pad(k.no)} (${rp(kv(k).tot)})`);if(!$('#kF'))return;
     const t=$('#fMsg').textContent;S.edit=null;resetForm(false);$('#fMsg').hidden=true;note('#fOk',t,'ok');$('#kF').scrollIntoView({block:'start'});$('#fNama').focus({preventScroll:true})}}
 async function loadK(id){const k=S.k[id];if(!k||!await leaveOk())return;S.edit=id;
@@ -272,13 +265,13 @@ async function toggleBatal(id){const k=S.k[id];if(!k||hariOf(k.h)?.kunci)return;
   if(!k.batal&&!await ask(`Batalkan kuitansi ${pad(k.no)}?`,`Kuitansi atas nama ${k.nama} tidak akan dihitung lagi. Nanti masih bisa dipulihkan.`,'Ya, batalkan',true))return;
   if(await write(()=>S.db.doc('kuitansi/'+id).update({batal:!k.batal,at:Date.now()}),'','#fMsg')){if($('#fMsg'))$('#fMsg').hidden=true;log(`${k.batal?'Pulihkan':'Batalkan'} kuitansi ${amilName(k.a)} No. ${pad(k.no)}`)}else $('#fMsg')?.scrollIntoView({block:'center'})}
 function kRows(ks,actions){return ks.map(k=>{const v=kv(k),id=k.a+'-'+pad(k.no),wn=k.tulis!=null&&k.tulis!==v.tot;
-  return`<tr><td class="t"><span>${pad(k.no)} · ${esc(k.nama)}</span></td><td>${esc(k.rt)||'–'} / ${esc(k.rw)||'–'}</td><td class="n">${(k.uj||0)+(k.bj||0)}${k.bj?' ('+k.bj+' beras)':''}</td><td class="n"><b>${k.batal?'<s>'+rp(v.fu+(k.maal||0)+(k.infaq||0))+'</s>':rp(v.tot)}</b></td>
-  <td>${k.batal?pill('wait','Dibatalkan'):wn?pill('warn','⚠️ Jumlah beda'):k.cek?pill('wait','Perlu ditanyakan'):pill('ok','✅ Tercatat')}</td>
+  return`<tr><td class="t"><span>${pad(k.no)}, ${esc(k.nama)}</span></td><td>${esc(k.rt)||'–'} / ${esc(k.rw)||'–'}</td><td class="n">${(k.uj||0)+(k.bj||0)}${k.bj?' ('+k.bj+' beras)':''}</td><td class="n"><b>${k.batal?'<s>'+rp(v.fu+(k.maal||0)+(k.infaq||0))+'</s>':rp(v.tot)}</b></td>
+  <td>${k.batal?pill('wait','Dibatalkan'):wn?pill('warn','Jumlah beda'):k.cek?pill('wait','Perlu ditanyakan'):pill('ok','Tercatat')}</td>
   <td class="nl">${actions?`<div class="acts"><button data-ed="${esc(id)}">Ubah</button><button data-bt="${esc(id)}">${k.batal?'Pulihkan':'Batalkan'}</button></div>`:''}</td></tr>`}).join('')}
 function refreshOperator(){if(!$('#kF'))return build();
   const ks=kOf(S.hari,S.amil),r=rekon(S.hari,S.amil),g=gaps(S.amil),lock=hariOf(S.hari)?.kunci,n=ks.filter(k=>!k.batal).length;
   $('#listH').textContent=`Kuitansi ${amilName(S.amil)}, Hari ${S.hari}`;
-  $('#stack').innerHTML=`<p>Sudah dicatat hari ini: <b>${n} kuitansi, ${rp(r.kt)}${r.lt?' + '+fmtL(r.lt)+' beras':''}</b></p>${g.length?`<div class="msg warn">⚠️ Nomor yang terlewat di buku ini: <b>${g.slice(0,15).map(pad).join(', ')}${g.length>15?', …':''}</b></div>`:''}${ks.length?'<button type="button" id="toList" style="margin-top:.8rem">Lihat daftar kuitansi</button>':''}`;
+  $('#stack').innerHTML=`<p>Sudah dicatat hari ini: <b>${n} kuitansi, ${rp(r.kt)}${r.lt?' + '+fmtL(r.lt)+' beras':''}</b></p>${g.length?`<div class="msg warn">Nomor yang terlewat di buku ini: <b>${g.slice(0,15).map(pad).join(', ')}${g.length>15?', …':''}</b></div>`:''}${ks.length?'<button type="button" id="toList" style="margin-top:.8rem">Lihat daftar kuitansi</button>':''}`;
   if($('#toList'))$('#toList').onclick=()=>$('#listBox').scrollIntoView({block:'start'});
   $('#kList').innerHTML=kRows([...ks].reverse(),!lock)||'<tr><td class="nl">Belum ada kuitansi dari amil ini.</td></tr>';
   $('#kList').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>loadK(b.dataset.ed));
@@ -291,16 +284,16 @@ function buildDidik(){const tabs=[['ba','Isi berita acara'],['rekon','Cocokkan']
   $('#app').innerHTML=`<div class="wrap"><div class="sub" role="group" aria-label="Menu Pak Didik">${tabs.map(t=>`<button id="sub-${t[0]}" data-s="${t[0]}" aria-pressed="${S.sub===t[0]}">${t[1]}</button>`).join('')}</div><div id="dv"></div></div>`;
   $('#app').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.sub=b.dataset.s;ls.set('zis-sub',S.sub);buildDidik();refreshDidik()});
   if(S.sub==='ba')buildBA();else if(S.sub==='set')buildSet();else if(S.sub==='log')$('#dv').innerHTML='<h2>Riwayat kegiatan</h2><div class="tw"><table class="stack"><thead><tr><th>Kegiatan</th><th>Waktu</th><th>Oleh</th></tr></thead><tbody id="logB"></tbody></table></div>';
-  else $('#dv').innerHTML=bantu(['Periksa amil yang bertanda ⚠️ dengan menekan “Lihat”.','Kalau salah ketik, betulkan berita acara atau minta Operator membetulkan kuitansinya.','Kalau selisihnya memang ada, pilih penyebabnya lalu tekan “Tandai sudah selesai”.','Setelah semua beres, kunci hari itu. Di halaman jamaah, angkanya berubah menjadi “Sudah diperiksa”.'])+'<div class="stackv"><div id="rkTop"></div><section class="card"><h3>Hasil per amil</h3><div class="tw"><table class="stack wide"><thead><tr><th>Amil</th><th>Nomor kuitansi</th><th class="n">Menurut kuitansi</th><th class="n">Menurut berita acara</th><th class="n">Selisih</th><th>Hasil</th><th></th></tr></thead><tbody id="rkB"></tbody></table></div></section><div id="rkDet" class="anchor" hidden></div><div id="rkLock"></div></div>'}
+  else $('#dv').innerHTML=bantu(['Periksa amil yang hasilnya “Selisih” dengan menekan “Lihat”.','Kalau salah ketik, betulkan berita acara atau minta Operator membetulkan kuitansinya.','Kalau selisihnya memang ada, pilih penyebabnya lalu tekan “Tandai sudah selesai”.','Setelah semua beres, kunci hari itu. Di halaman jamaah, angkanya berubah menjadi “Sudah diperiksa”.'])+'<div class="stackv"><div id="rkTop"></div><section class="card"><h3>Hasil per amil</h3><div class="tw"><table class="stack wide"><thead><tr><th>Amil</th><th>Nomor kuitansi</th><th class="n">Menurut kuitansi</th><th class="n">Menurut berita acara</th><th class="n">Selisih</th><th>Hasil</th><th></th></tr></thead><tbody id="rkB"></tbody></table></div></section><div id="rkDet" class="anchor" hidden></div><div id="rkLock"></div></div>'}
 function refreshDidik(){if(!$('#dv'))return build();
   if(S.sub==='rekon')refreshRekon();else if(S.sub==='ba')refreshBA();else if(S.sub==='log')$('#logB').innerHTML=S.log.map(l=>`<tr><td class="nl" style="padding-top:0"><b>${esc(l.act)}</b></td><td>${new Date(l.t).toLocaleString('id-ID',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(l.role)}</td></tr>`).join('')||'<tr><td class="nl">Belum ada kegiatan.</td></tr>'}
 function refreshRekon(){const h=S.hari,hd=hariOf(h),rs=amilList().map(a=>({a,...rekon(h,a.id)}));
   const kt=rs.reduce((s,r)=>s+r.kt,0),bt=rs.reduce((s,r)=>s+(r.b?.jumlah||0),0),lt=rs.reduce((s,r)=>s+r.lt,0),nw=rs.filter(r=>r.st==='warn').length,nt=rs.filter(r=>r.st==='wait').length,isi=rs.some(r=>r.st!=='none');
   $('#rkTop').innerHTML=`<h2>Cocokkan Hari ${h}</h2><p class="mut">${tglL(hd?.tanggal)}</p>
-  <div class="msg ${hd?.kunci?'ok':nw?'warn':nt||!isi?'info':'ok'}" style="margin:0 0 1rem"><b>${hd?.kunci?'🔒 Hari ini sudah dikunci.':nw?`⚠️ ${nw} amil masih ada selisih. Tekan “Lihat” untuk memeriksa.`:nt?`⏳ ${nt} amil belum lengkap. Tunggu kuitansi atau berita acaranya masuk.`:isi?'✅ Semua sudah cocok. Hari ini bisa dikunci.':'Belum ada kuitansi atau berita acara untuk hari ini.'}</b></div>
-  <div class="kpi"><div class="card"><div>Menurut kuitansi</div><div class="fig">${rp(kt)}</div></div><div class="card"><div>Menurut berita acara</div><div class="fig">${rp(bt)}</div></div>
-  <div class="card"><div>Selisih</div><div class="fig" style="color:var(--${kt-bt?'warn':'ok'})">${rp(kt-bt)}</div></div><div class="card"><div>Beras di kuitansi</div><div class="fig">${fmtL(lt)}</div></div></div>`;
-  $('#rkB').innerHTML=rs.map(r=>`<tr${r.st==='none'?' class="kos"':''}><td class="t">${esc(r.a.nama)}</td><td>${r.minNo!==null?`<span>${r.minNo===r.maxNo?pad(r.minNo):pad(r.minNo)+'–'+pad(r.maxNo)} (${r.ks.length} lembar)</span>`:'–'}${r.noWarn?pill('warn','⚠️ Di BA: '+pad(r.b.noTerakhir)):''}</td><td class="n">${r.ks.length?rp(r.kt):'–'}</td><td class="n">${r.b?rp(r.b.jumlah):'–'}</td><td class="n">${r.sel===null||r.st==='wait'?'–':rp(r.sel)}</td><td class="hs">${r.st==='none'?'Belum ada isi':pill(r.st,r.lab)}</td><td class="nl">${r.st==='none'?'':`<div class="acts"><button data-op="${esc(r.a.id)}">Lihat</button></div>`}</td></tr>`).join('');
+  <div class="msg ${hd?.kunci?'ok':nw?'warn':nt||!isi?'info':'ok'}" style="margin:0 0 1rem"><b>${hd?.kunci?'Hari ini sudah dikunci.':nw?`${nw} amil masih ada selisih. Tekan “Lihat” untuk memeriksa.`:nt?`${nt} amil belum lengkap. Tunggu kuitansi atau berita acaranya masuk.`:isi?'Semua sudah cocok. Hari ini bisa dikunci.':'Belum ada kuitansi atau berita acara untuk hari ini.'}</b></div>
+  <div class="kpi"><div><div>Menurut kuitansi</div><div class="fig">${rp(kt)}</div></div><div><div>Menurut berita acara</div><div class="fig">${rp(bt)}</div></div>
+  <div><div>Selisih</div><div class="fig" style="color:var(--${kt-bt?'warn':'ok'})">${rp(kt-bt)}</div></div><div><div>Beras di kuitansi</div><div class="fig">${fmtL(lt)}</div></div></div>`;
+  $('#rkB').innerHTML=rs.map(r=>`<tr${r.st==='none'?' class="kos"':''}><td class="t">${esc(r.a.nama)}</td><td>${r.minNo!==null?`<span>${r.minNo===r.maxNo?pad(r.minNo):pad(r.minNo)+'–'+pad(r.maxNo)} (${r.ks.length} lembar)</span>`:'–'}${r.noWarn?pill('warn','Di BA: '+pad(r.b.noTerakhir)):''}</td><td class="n">${r.ks.length?rp(r.kt):'–'}</td><td class="n">${r.b?rp(r.b.jumlah):'–'}</td><td class="n">${r.sel===null||r.st==='wait'?'–':rp(r.sel)}</td><td class="hs">${r.st==='none'?'Belum ada isi':pill(r.st,r.lab)}</td><td class="nl">${r.st==='none'?'':`<div class="acts"><button data-op="${esc(r.a.id)}">Lihat</button></div>`}</td></tr>`).join('');
   $('#rkB').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{S.open=b.dataset.op;S.draft=null;refreshRekon();$('#rkDet').scrollIntoView({block:'start'})});
   const det=$('#rkDet');det.hidden=!S.open;
   if(S.open){const a=S.open,r=rekon(h,a),g=gaps(a),fa=document.activeElement?.id,D=S.draft;
@@ -311,7 +304,7 @@ function refreshRekon(){const h=S.hari,hd=hariOf(h),rs=amilList().map(a=>({a,...
     ${r.ks.filter(k=>k.tulis!=null&&k.tulis!==kv(k).tot).map(k=>`<div class="msg warn">Nomor ${pad(k.no)}: tertulis ${rp(k.tulis)}, hitungan ${rp(kv(k).tot)}</div>`).join('')}
     ${kList().filter(k=>k.a===a&&k.h!==h&&hariOf(h)?.tanggal&&k.tgl===hariOf(h).tanggal).map(k=>`<div class="msg warn">Nomor ${pad(k.no)} bertanggal hari ini, tetapi dicatat di Hari ${k.h}</div>`).join('')}
     ${r.ks.length?`<h3 style="margin-top:1.3rem">Daftar kuitansi</h3><div class="tw"><table class="stack wide"><thead><tr><th>Nomor</th><th>RT / RW</th><th class="n">Jiwa</th><th class="n">Jumlah</th><th>Status</th><th></th></tr></thead><tbody>${kRows(r.ks,false)}</tbody></table></div>`:''}
-    ${r.st==='warn'||r.r?.selesai?`<h3 style="margin-top:1.3rem">Selesaikan selisih</h3>${r.r?.selesai?`<div class="msg ok" style="margin:0 0 1rem">✅ Sudah ditandai selesai. Penyebab: ${esc(r.r.penyebab)}</div>`:''}<div class="flds"><div><label for="rkPen">Penyebabnya</label><select id="rkPen">${['Kuitansi belum diinput','Salah ketik operator','Salah hitung di berita acara','Salah tanggal / hari','Uang kurang','Uang lebih','Lainnya'].map(p=>`<option${(D?.pen??r.r?.penyebab)===p?' selected':''}>${p}</option>`).join('')}</select></div><div><label for="rkCat">Catatan</label><input id="rkCat" value="${esc(D?.cat??r.r?.catatan??'')}"></div></div>
+    ${r.st==='warn'||r.r?.selesai?`<h3 style="margin-top:1.3rem">Selesaikan selisih</h3>${r.r?.selesai?`<div class="msg ok" style="margin:0 0 1rem">Sudah ditandai selesai. Penyebab: ${esc(r.r.penyebab)}</div>`:''}<div class="flds"><div><label for="rkPen">Penyebabnya</label><select id="rkPen">${['Kuitansi belum diinput','Salah ketik operator','Salah hitung di berita acara','Salah tanggal / hari','Uang kurang','Uang lebih','Lainnya'].map(p=>`<option${(D?.pen??r.r?.penyebab)===p?' selected':''}>${p}</option>`).join('')}</select></div><div><label for="rkCat">Catatan</label><input id="rkCat" value="${esc(D?.cat??r.r?.catatan??'')}"></div></div>
     <div class="row" style="margin-top:1rem"><button class="pri" id="rkSv">${r.r?.selesai?'Simpan catatan':'Tandai sudah selesai'}</button>${r.r?.selesai?'<button id="rkUn">Buka lagi</button>':''}</div><div id="rkMsg" role="status" hidden></div>`:''}
     <button id="rkX" style="margin-top:1.3rem">Tutup rincian</button></section>`;
     $('#rkX').onclick=()=>{S.open=null;refreshRekon();$('#rkB').scrollIntoView({block:'start'})};
@@ -320,14 +313,14 @@ function refreshRekon(){const h=S.hari,hd=hariOf(h),rs=amilList().map(a=>({a,...
     const un=$('#rkUn');if(un)un.onclick=()=>write(()=>S.db.doc('rekon/h'+h+'-'+a).delete(),'Dibuka lagi.','#rkMsg')}}
   else det.innerHTML='';
   const lk=$('#rkLock'),open=nw+nt,key=h+'|'+!!hd?.kunci,al0=lk.dataset.k===key?$('#lkAl')?.value||'':'';
-  if(document.activeElement?.id!=='lkAl'||lk.dataset.k!==key){lk.dataset.k=key;lk.innerHTML=`<section class="card">${hd?.kunci?`<h3>🔒 Hari ${h} sudah dikunci</h3><p>Di halaman jamaah, angka hari ini tertulis “Sudah diperiksa”.</p><label for="lkAl">Alasan membuka kunci</label><input id="lkAl"><button id="lkBtn" style="margin-top:1rem">Buka kunci</button>`:
-  `<h3>Kunci Hari ${h}</h3><p>${open?`Masih ada ${open} amil yang belum cocok atau belum lengkap. Kalau tetap mau dikunci, tulis alasannya.`:'Setelah dikunci, kuitansi dan berita acara hari ini tidak bisa diubah.'}</p>${open?'<label for="lkAl">Alasan</label><input id="lkAl">':''}<button class="pri big" id="lkBtn" style="margin-top:1rem">🔒 Kunci Hari ${h}</button>`}<div id="lkMsg" role="status" hidden></div></section>`;if($('#lkAl'))$('#lkAl').value=al0}
+  if(document.activeElement?.id!=='lkAl'||lk.dataset.k!==key){lk.dataset.k=key;lk.innerHTML=`<section class="card">${hd?.kunci?`<h3>Hari ${h} sudah dikunci</h3><p>Di halaman jamaah, angka hari ini tertulis “Sudah diperiksa”.</p><label for="lkAl">Alasan membuka kunci</label><input id="lkAl"><button id="lkBtn" style="margin-top:1rem">Buka kunci</button>`:
+  `<h3>Kunci Hari ${h}</h3><p>${open?`Masih ada ${open} amil yang belum cocok atau belum lengkap. Kalau tetap mau dikunci, tulis alasannya.`:'Setelah dikunci, kuitansi dan berita acara hari ini tidak bisa diubah.'}</p>${open?'<label for="lkAl">Alasan</label><input id="lkAl">':''}<button class="pri big" id="lkBtn" style="margin-top:1rem">Kunci Hari ${h}</button>`}<div id="lkMsg" role="status" hidden></div></section>`;if($('#lkAl'))$('#lkAl').value=al0}
   const lb=$('#lkBtn');if(lb)lb.onclick=async()=>{const al=$('#lkAl')?.value.trim()||'',un=!!hd?.kunci;if((un||open)&&!al){note('#lkMsg','Tulis alasannya dulu.','warn');$('#lkAl')?.focus();return}
     if(!await ask(un?`Buka kunci Hari ${h}?`:`Kunci Hari ${h}?`,un?'Kuitansi dan berita acara hari ini bisa diubah lagi.':`Jumlah berita acara ${rp(bt)}. Setelah dikunci, isinya tidak bisa diubah.`,un?'Ya, buka kunci':'Ya, kunci'))return;
     const hari=hariList().map(x=>x.n===h?{...x,kunci:!un}:x);write(()=>S.db.doc('config/main').update({hari}),un?'Kunci sudah dibuka.':'Hari sudah dikunci.','#lkMsg').then(ok=>ok&&log(`${un?'Buka kunci':'Kunci'} Hari ${h}${al?': '+al:''}`))}}
 function buildBA(){const h=S.hari,x=hariOf(h)?.kunci?'disabled':'';S.baP={};$('#dv').innerHTML=`<h2>Isi berita acara Hari ${h}</h2><p class="mut">${tglL(hariOf(h)?.tanggal)}</p>
   ${bantu(['Satu berita acara untuk satu amil setiap hari.','Beras tidak ditulis di sini, karena dihitung dari kuitansi.','“Cocok” berarti sama dengan jumlah kuitansi yang dicatat Operator.','Kalau ada selisih, buka menu Cocokkan untuk melihat rinciannya.'])}
-  ${x?'<div class="msg warn" style="margin-bottom:1.2rem">🔒 Hari ini sudah dikunci. Buka kuncinya dulu di menu Cocokkan kalau perlu mengubah.</div>':'<p>Ketik jumlah Rupiah dari berita acara setiap amil, lalu tekan Simpan.</p>'}
+  ${x?'<div class="msg warn" style="margin-bottom:1.2rem">Hari ini sudah dikunci. Buka kuncinya dulu di menu Cocokkan kalau perlu mengubah.</div>':'<p>Ketik jumlah Rupiah dari berita acara setiap amil, lalu tekan Simpan.</p>'}
   <section class="card">${amilList().map(a=>`<div class="ba"><h3 class="nm" style="margin:0">${esc(a.nama)}</h3><div><label for="ba-${esc(a.id)}">Jumlah uang</label>${money('ba-'+esc(a.id),`data-a="${esc(a.id)}" ${x}`)}</div><div><label for="bn-${esc(a.id)}">Nomor terakhir <small>Boleh kosong</small></label><input id="bn-${esc(a.id)}" data-a="${esc(a.id)}" inputmode="numeric" autocomplete="off" ${x}></div><button class="pri" data-sv="${esc(a.id)}" ${x}>Simpan</button><div class="bs" id="bs-${esc(a.id)}" role="status" hidden></div></div>`).join('')}</section>`;
   $('#dv').querySelectorAll('input[data-a]').forEach(i=>{i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}});i.addEventListener('change',()=>saveBA(i.dataset.a))});
   $('#dv').querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>saveBA(b.dataset.sv,true))}
@@ -338,27 +331,27 @@ async function saveBA(a,klik){const h=S.hari,id='h'+h+'-'+a,j=$('#ba-'+a).value.
     if(await write(()=>S.db.doc('ba/'+id).delete(),'Berita acara dihapus.',bs)){S.baP[id]=null;log(`Hapus BA ${amilName(a)} Hari ${h}`)}return}
   const d={a,h,tanggal:hariOf(h)?.tanggal||today(),jumlah:num(j),noTerakhir:n?num(n):null,by:S.email,at:Date.now()},sig=d.jumlah+'|'+d.noTerakhir;
   if((p&&p.jumlah===d.jumlah&&p.noTerakhir===d.noTerakhir)||S.baP[id]===sig)return;S.baP[id]=sig;
-  if(await write(()=>S.db.doc('ba/'+id).set(d),'✅ Tersimpan.',bs)){log(`BA ${amilName(a)} Hari ${h}: ${rp(d.jumlah)}`);soon()}S.baP[id]=null}
+  if(await write(()=>S.db.doc('ba/'+id).set(d),'Tersimpan.',bs)){log(`BA ${amilName(a)} Hari ${h}: ${rp(d.jumlah)}`);soon()}S.baP[id]=null}
 function refreshBA(){const h=S.hari;for(const a of amilList()){const b=S.ba['h'+h+'-'+a.id],i=$('#ba-'+a.id),n=$('#bn-'+a.id),s=$('#bs-'+a.id);if(!i)continue;
   const same=b&&num(i.value)===b.jumlah&&(n.value?num(n.value):null)===(b.noTerakhir||null),fokus=document.activeElement===i||document.activeElement===n;
   if(!fokus&&!S.baP['h'+h+'-'+a.id]&&(b||i.dataset.ada)){i.value=b?b.jumlah.toLocaleString('id-ID'):'';n.value=b?.noTerakhir?pad(b.noTerakhir):''}
   i.dataset.ada=b?'1':'';
   if(b&&(same||!fokus)&&num(i.value)===b.jumlah){const r=rekon(h,a.id);s.hidden=false;s.className='bs msg '+(r.st==='wait'?'info':r.st);
-    s.textContent='Tersimpan '+rp(b.jumlah)+'. '+(r.st==='ok'?r.lab+' dengan kuitansi.':r.st==='warn'?`⚠️ Beda ${rp(Math.abs(r.sel))} dengan kuitansi. Buka menu Cocokkan.`:'⏳ Menunggu kuitansi dicatat.')}
+    s.textContent='Tersimpan '+rp(b.jumlah)+'. '+(r.st==='ok'?r.lab+' dengan kuitansi.':r.st==='warn'?`Beda ${rp(Math.abs(r.sel))} dengan kuitansi. Buka menu Cocokkan.`:'Menunggu kuitansi dicatat.')}
   else if(!b&&s.classList.contains('ok'))s.hidden=true}}
 function buildSet(){const c=S.cfg;$('#dv').innerHTML=`<form id="setF" class="stackv" autocomplete="off"><h2 style="margin:0">Pengaturan</h2>
   <section class="card"><h3>Nama 10 amil</h3><p>Setiap amil memegang buku kuitansi sendiri, mulai dari nomor 001.</p><div class="flds">${c.amil.map((a,i)=>`<div><label for="sA${i}">Buku ${i+1}</label><input id="sA${i}" value="${esc(a.nama)}"></div>`).join('')}</div></section>
   <section class="card"><h3>Operator</h3><label for="sOp">Nama yang mencatat kuitansi</label><input id="sOp" value="${esc(c.operator||'')}"></section>
   <section class="card"><h3>Tarif zakat fitrah</h3><ul>${c.tarif.map(t=>`<li><b>${rp(t.rp)}</b> per jiwa, mulai ${tglID(t.mulai)}</li>`).join('')}</ul>
   <div class="flds"><div><label for="sTr">Tarif baru <small>Kosongkan kalau tidak berubah</small></label>${money('sTr')}</div><div><label for="sTm">Berlaku mulai</label><input id="sTm" type="date" value="${today()}"></div><div><label for="sL">Beras per jiwa (liter)</label><input id="sL" inputmode="decimal" value="${liter()}"></div></div></section>
-  <section class="card"><h3>Tanggal pengumpulan</h3><div class="flds">${c.hari.map((h,i)=>`<div><label for="sH${i}">Hari ${h.n}${h.kunci?' 🔒':''}</label><input id="sH${i}" type="date" value="${esc(h.tanggal)}"></div>`).join('')}</div><button type="button" id="sAdd" style="margin-top:1rem">+ Tambah hari</button></section>
+  <section class="card"><h3>Tanggal pengumpulan</h3><div class="flds">${c.hari.map((h,i)=>`<div><label for="sH${i}">Hari ${h.n}${h.kunci?' (dikunci)':''}</label><input id="sH${i}" type="date" value="${esc(h.tanggal)}"></div>`).join('')}</div><button type="button" id="sAdd" style="margin-top:1rem">+ Tambah hari</button></section>
   <button class="pri big">Simpan pengaturan</button><div id="setMsg" role="status" hidden></div></form>`;
   const ambil=()=>{const c=S.cfg,tr=num($('#sTr').value),tm=$('#sTm').value||today();return{operator:$('#sOp').value.trim(),amil:c.amil.map((a,i)=>({...a,nama:$('#sA'+i)?.value.trim()||a.nama})),
     liter:parseFloat($('#sL').value.replace(',','.'))||3.5,hari:c.hari.map((h,i)=>({...h,tanggal:$('#sH'+i)?.value||h.tanggal})),tarif:tr?[...c.tarif.filter(t=>t.mulai!==tm),{rp:tr,mulai:tm}]:c.tarif}};
   const simpan=(nc,msg)=>{const tr=num($('#sTr').value),tm=$('#sTm').value;return write(()=>S.db.doc('config/main').update(nc),msg,'#setMsg').then(ok=>{if(!ok)return;log('Ubah pengaturan'+(tr?` (tarif ${rp(tr)} mulai ${tglID(tm)})`:''));
     setTimeout(()=>{if(S.sub!=='set'||!$('#setF'))return;const y=scrollY,t=$('#setMsg').textContent;buildSet();note('#setMsg',t,'ok');scrollTo(0,y)},300)})};
   $('#sAdd').onclick=()=>{const nc=ambil(),last=nc.hari[nc.hari.length-1];nc.hari.push({n:(last?.n||0)+1,tanggal:last?addDays(last.tanggal,1):today(),kunci:false});simpan(nc,`Hari ${(last?.n||0)+1} ditambahkan.`)};
-  $('#setF').onsubmit=e=>{e.preventDefault();simpan(ambil(),'✅ Pengaturan tersimpan.')}}
+  $('#setF').onsubmit=e=>{e.preventDefault();simpan(ambil(),'Pengaturan tersimpan.')}}
 
 /* ---------- login ---------- */
 function buildLogin(){$('#app').innerHTML=`<div class="wrap"><form id="lgF" class="card stackv login"><div><h2>Masuk panitia</h2><p>Khusus Operator dan Pak Didik. Jamaah tidak perlu masuk.</p></div>

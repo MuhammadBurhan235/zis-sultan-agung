@@ -1,8 +1,8 @@
 /* Service worker: membuat website bisa dipasang dan dibuka tanpa internet.
    Data zakat tidak disimpan di sini; itu diurus oleh Firestore. */
-const CACHE='zis-v3';
+const CACHE='zis-v4';
 const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
-const INTI=['./','app.js?v=3','firebase-config.js','manifest.json','icon-192.png'];
+const INTI=['./','app.js?v=4','firebase-config.js','manifest.json','icon-192.png'];
 const LUAR=['app','firestore','auth'].map(x=>SDK+'firebase-'+x+'.js');
 
 self.addEventListener('install',e=>e.waitUntil((async()=>{
